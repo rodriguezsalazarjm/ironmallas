@@ -4,7 +4,7 @@ const label=text.max(240);
 const https=z.url().max(2000).refine(v=>new URL(v).protocol==="https:","Usa un enlace HTTPS.");
 const href=z.string().max(2000).refine(v=>/^#[\w-]+$/.test(v)||(/^\/(?!\/)/.test(v)&&!/[<>\\]/.test(v))||/^https:\/\//.test(v),"Enlace no permitido.");
 const media=z.string().max(2000).refine(v=>{
-  if(v.startsWith("/brand/")&&!v.includes("..")&&!v.includes("\\"))return true;
+  if((v.startsWith("/brand/")||v.startsWith("/media/"))&&!v.includes("..")&&!v.includes("\\"))return true;
   try{const url=new URL(v);const configured=process.env.NEXT_PUBLIC_SUPABASE_URL;const own=configured?new URL(configured).hostname:null;return url.protocol==="https:"&&!url.username&&!url.password&&((url.hostname==="ironmallas.cl"&&url.pathname.startsWith("/wp-content/uploads/"))||(url.hostname===own&&url.pathname.startsWith("/storage/v1/object/public/public-media/")));}catch{return false;}
 },"Usa un recurso de Iron Mallas o de su biblioteca Supabase.");
 const image=z.object({src:media,alt:label,width:z.number().int().min(1).max(20000),height:z.number().int().min(1).max(20000)});

@@ -8,7 +8,8 @@ import { company } from "./company";
  * confirmed by the business before launch — see docs/MIGRACION.md §6.
  */
 
-const UPLOADS = "https://ironmallas.cl/wp-content/uploads/2026/04";
+// Medios servidos desde public/media (el WordPress original ya no existe).
+const UPLOADS = "/media";
 
 export const siteContent: SiteContent = {
   brand: {
