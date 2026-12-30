@@ -21,7 +21,7 @@ export function ContactForm({contact}:{contact?:Contact}) {
     <p role="status" className="text-sm text-navy-700 sm:col-span-2">{message}</p><Button className={primaryClass} disabled={pending}>{pending ? "Guardando…":"Guardar contacto"}</Button>
   </form>;
 }
-export function ManualLeadForm({contacts,profiles,services,contactId}:{contacts:Contact[];profiles:Pick<Profile,"id"|"full_name">[];services:readonly string[];contactId?:string}) {
+export function ManualLeadForm({contacts,profiles,services,contactId}:{contacts:Pick<Contact,"id"|"name"|"phone"|"consent">[];profiles:Pick<Profile,"id"|"full_name">[];services:readonly string[];contactId?:string}) {
   const [message,action,pending]=useActionState(createManualLead,"");
   return <form action={action} className="grid gap-4"><Field label="Contacto *"><select name="contact_id" className={fieldClass} required defaultValue={contactId ?? ""}><option value="" disabled>Selecciona un contacto</option>{contacts.map(c=><option key={c.id} value={c.id}>{c.name} · {c.phone}{!c.consent ? " · falta consentimiento":""}</option>)}</select></Field>
     <Field label="Servicio *"><input name="service" list="crm-services" className={fieldClass} required maxLength={160}/><datalist id="crm-services">{services.map(s=><option key={s} value={s}/>)}</datalist></Field>

@@ -25,10 +25,12 @@ export default async function AgendaPage({searchParams}:PageProps<"/admin/agenda
   if(appointments.error||jobs.error||profiles.error)throw new Error("No fue posible cargar la agenda.");
   const technician=profiles.data.some(p=>p.id===one(params.technician))||one(params.technician)==="none"?one(params.technician):"";
   const ids=appointments.data.map(a=>a.id);
-  const linked=ids.length?await db.from("installations").select("*").in("appointment_id",ids):{data:[],error:null};
-  if(linked.error)throw new Error("No fue posible cargar las instalaciones vinculadas.");
   const contactIds=[...new Set([...appointments.data.map(a=>a.contact_id),...jobs.data.map(j=>j.contact_id)])];
-  const contacts=contactIds.length?await db.from("contacts").select("id,name,phone").in("id",contactIds):{data:[],error:null};
+  const [linked,contacts]=await Promise.all([
+    ids.length?db.from("installations").select("*").in("appointment_id",ids):{data:[],error:null},
+    contactIds.length?db.from("contacts").select("id,name,phone").in("id",contactIds):{data:[],error:null},
+  ]);
+  if(linked.error)throw new Error("No fue posible cargar las instalaciones vinculadas.");
   if(contacts.error)throw new Error("No se pudieron cargar los clientes de la agenda.");
   const names=Object.fromEntries(contacts.data.map(c=>[c.id,c.name]));
   const entries=unifiedAgenda(appointments.data,[...jobs.data,...linked.data],{from:range.from,to:range.to,status,kind,technician,q,names,now:new Date().toISOString()});

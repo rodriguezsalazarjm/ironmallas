@@ -36,7 +36,7 @@ export function AgendaBoard(props:Props){
   const [selectedId,setSelectedId]=useState<string|null>(null);
   const selected=props.entries.find(e=>e.id===selectedId)??null;
   const setSelected=(e:AgendaEntry|null)=>setSelectedId(e?.id??null);
-  const byDay=useMemo(()=>{const map=new Map<string,AgendaEntry[]>();for(const e of props.entries){const k=dayKeyOf(e.starts_at);map.set(k,[...(map.get(k)??[]),e]);}return map;},[props.entries]);
+  const byDay=useMemo(()=>{const map=new Map<string,AgendaEntry[]>();for(const e of props.entries){const k=dayKeyOf(e.starts_at);const day=map.get(k);if(day)day.push(e);else map.set(k,[e]);}return map;},[props.entries]);
   const common={...props,byDay,open:setSelected};
   return <>
     <Legend/>
@@ -77,8 +77,9 @@ function hoursFor(entries:AgendaEntry[]){
 function TimeGrid({days,byDay,names,technicians,open,today}:Common&{days:string[]}){
   const all=days.flatMap(d=>byDay.get(d)??[]);const {from,to}=hoursFor(all);
   const hours=Array.from({length:to-from},(_,i)=>from+i);
-  const scroller=useRef<HTMLDivElement>(null);
-  useEffect(()=>{scroller.current?.scrollTo({top:Math.max(0,(Math.min(...all.map(e=>+timeOf(e.starts_at).slice(0,2)),9)-from-1)*HOUR_PX)});},[all,from]);
+  const scroller=useRef<HTMLDivElement>(null);const firstHour=Math.min(...all.map(e=>+timeOf(e.starts_at).slice(0,2)),9);const shown=days[0];
+  // Depends on values, not on the array: opening an event must not throw the user back to the first hour.
+  useEffect(()=>{scroller.current?.scrollTo({top:Math.max(0,(firstHour-from-1)*HOUR_PX)});},[firstHour,from,shown]);
   return <div className="overflow-hidden rounded-2xl border border-line bg-white">
     <div className="grid border-b border-line bg-navy-50" style={{gridTemplateColumns:`3.5rem repeat(${days.length},minmax(0,1fr))`}}>
       <span/>{days.map(d=><p key={d} className={`px-2 py-2 text-center text-sm font-semibold capitalize ${d===today?"text-orange-700":"text-navy-700"}`}>{dayLabel(d)}<span className="ml-1 text-xs font-normal text-ink-soft">({(byDay.get(d)??[]).length})</span></p>)}
@@ -87,7 +88,7 @@ function TimeGrid({days,byDay,names,technicians,open,today}:Common&{days:string[
       <div className="relative grid" style={{gridTemplateColumns:`3.5rem repeat(${days.length},minmax(0,1fr))`}}>
         <div>{hours.map(h=><p key={h} className="h-14 border-b border-line pr-2 text-right text-xs text-ink-soft tabular-nums" style={{height:HOUR_PX}}>{String(h).padStart(2,"0")}:00</p>)}</div>
         {days.map(d=><div key={d} className="relative border-l border-line">
-          {hours.map(h=><Link key={h} href={`/admin/agenda/nueva?start=${d}T${String(h).padStart(2,"0")}:00`} className="group block border-b border-line hover:bg-orange-50 focus-visible:bg-orange-50" style={{height:HOUR_PX}} aria-label={`Crear visita el ${d} a las ${h}:00`}><CalendarPlus className="m-1 hidden size-4 text-orange-600 group-hover:block group-focus-visible:block" aria-hidden="true"/></Link>)}
+          {hours.map(h=><Link key={h} prefetch={false} href={`/admin/agenda/nueva?start=${d}T${String(h).padStart(2,"0")}:00`} className="group block border-b border-line hover:bg-orange-50 focus-visible:bg-orange-50" style={{height:HOUR_PX}} aria-label={`Crear visita el ${d} a las ${h}:00`}><CalendarPlus className="m-1 hidden size-4 text-orange-600 group-hover:block group-focus-visible:block" aria-hidden="true"/></Link>)}
           {layout(byDay.get(d)??[]).map(({entry,col,cols})=>{const start=timeOf(entry.starts_at);const minutes=(+start.slice(0,2)-from)*60+ +start.slice(3,5);const length=entry.duration_minutes??45;
             return <button type="button" key={entry.id} onClick={()=>open(entry)} className={`absolute overflow-hidden rounded-lg p-1.5 text-left text-xs shadow-sm ${eventClass(entry)} hover:ring-2 hover:ring-navy-300 focus-visible:ring-2 focus-visible:ring-orange-500`}
               style={{top:minutes*HOUR_PX/60,height:Math.max(30,length*HOUR_PX/60-2),left:`calc(${(col/cols)*100}% + 2px)`,width:`calc(${100/cols}% - 4px)`}}
@@ -138,11 +139,11 @@ function MonthView({first,last,date,byDay,names,open,today}:Common){
     <div className="grid grid-cols-7 gap-px">{WEEKDAYS.map(d=><p key={d} className="bg-navy-50 py-2 text-center text-xs font-semibold text-navy-700">{d}</p>)}
       {days.map(d=>{const items=byDay.get(d)??[];const out=d.slice(0,7)!==month;const visits=items.filter(isVisit).length,jobs=items.length-visits;
         return <div key={d} className={`min-h-28 min-w-0 bg-white p-1.5 ${out?"bg-surface text-ink-soft":""}`}>
-          <div className="mb-1 flex items-center justify-between"><Link href={`/admin/agenda?view=day&date=${d}`} className={`inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold ${d===today?"bg-orange-600 text-white":"hover:bg-navy-50"}`} aria-label={`Ver día ${d}`}>{+d.slice(8)}</Link>
+          <div className="mb-1 flex items-center justify-between"><Link prefetch={false} href={`/admin/agenda?view=day&date=${d}`} className={`inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold ${d===today?"bg-orange-600 text-white":"hover:bg-navy-50"}`} aria-label={`Ver día ${d}`}>{+d.slice(8)}</Link>
             {items.length>0&&<span className="text-[10px] font-semibold text-navy-700" title={`${visits} visitas, ${jobs} instalaciones`}>{visits?`${visits} VT`:""}{visits&&jobs?" · ":""}{jobs?`${jobs} INST`:""}</span>}</div>
           <div className="grid gap-1">{items.slice(0,3).map(e=><EventChip key={e.id} entry={e} names={names} open={open} compact/>)}</div>
           {items.length>3&&<Link href={`/admin/agenda?view=day&date=${d}`} className="mt-1 block text-[11px] font-semibold text-navy-700 underline">+{items.length-3} más</Link>}
-          <Link href={`/admin/agenda/nueva?start=${d}T09:00`} className="sr-only focus:not-sr-only focus:text-xs">Crear visita el {d}</Link>
+          <Link prefetch={false} href={`/admin/agenda/nueva?start=${d}T09:00`} className="sr-only focus:not-sr-only focus:text-xs">Crear visita el {d}</Link>
         </div>;})}
     </div>
   </div>;

@@ -20,7 +20,8 @@ export async function AssessmentPanel({target,targetId,assessment,defaultZone,ph
   const {db}=await requireAdmin();
   const rows=assessment&&photos?await db.from("assessment_photos").select("*").eq("assessment_id",assessment.id).order("created_at"):{data:[],error:null};
   if(rows.error)throw new Error("No se pudieron cargar las fotografías.");
-  const signed=await Promise.all(rows.data.map(async p=>({photo:p,url:(await db.storage.from("admin-documents").createSignedUrl(p.path,300)).data?.signedUrl})));
+  const urls=rows.data.length?(await db.storage.from("admin-documents").createSignedUrls(rows.data.map(p=>p.path),300)).data??[]:[];
+  const signed=rows.data.map(photo=>({photo,url:urls.find(u=>u.path===photo.path)?.signedUrl}));
   return <>
     <Panel title="Evaluación técnica"><AssessmentForm key={assessment?.updated_at??"new"} target={target} targetId={targetId} assessment={assessment} defaultZone={defaultZone}/></Panel>
     {photos&&<Panel title="Fotografías de la evaluación (privadas)">

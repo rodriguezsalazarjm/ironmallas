@@ -16,8 +16,9 @@ export async function proxy(request: NextRequest) {
         if (headers) Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
       },
     } });
-    const { data: { user }, error } = await db.auth.getUser();
-    if ((!user || error) && !login) {
+    // Verified locally against the project signing keys: link prefetches must not cost one Auth request each.
+    const { data, error } = await db.auth.getClaims();
+    if ((!data || error) && !login) {
       const destination = NextResponse.redirect(new URL("/admin/login", request.url));
       response.cookies.getAll().forEach(cookie => destination.cookies.set(cookie));
       destination.headers.set("Cache-Control", "private, no-store");

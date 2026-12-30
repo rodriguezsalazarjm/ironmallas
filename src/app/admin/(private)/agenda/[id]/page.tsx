@@ -15,13 +15,14 @@ const syncLabels={none:"Sin reserva externa",synced:"Sincronizada con Cal.com",p
 export default async function AppointmentPage({params}:PageProps<"/admin/agenda/[id]">){
   const {db}=await requireAdmin();const {id}=await params;
   if(!z.uuid().safeParse(id).success) notFound();
-  const [appointment,options]=await Promise.all([db.from("appointments").select("*").eq("id",id).maybeSingle(),appointmentOptions()]);
+  const appointment=await db.from("appointments").select("*").eq("id",id).maybeSingle();
   if(appointment.error) throw new Error("No se pudo cargar la cita."); if(!appointment.data) notFound();
   const a=appointment.data;
   const linked=await db.from("installations").select("id").eq("appointment_id",id).limit(1);
   if(linked.error)throw new Error("No se pudo comprobar la instalación vinculada.");
   if(linked.data.length)return <><PageHeading title="Cita vinculada a instalación" description="El horario, responsable y estado actuales se gestionan desde el trabajo para evitar fechas divergentes."/><Link className="inline-flex min-h-11 items-center text-navy-700 underline" href={`/admin/instalaciones/${linked.data[0].id}`}>Abrir ficha de instalación</Link></>;
-  const [contact,quotes,audit,notices,assessment]=await Promise.all([
+  const [options,contact,quotes,audit,notices,assessment]=await Promise.all([
+    appointmentOptions(a.contact_id),
     db.from("contacts").select("id,name,phone,email,whatsapp").eq("id",a.contact_id).single(),
     db.from("quotes").select("id,number,status,total").eq("appointment_id",id).order("created_at"),
     db.from("audit_logs").select("id,action,created_at,actor_id,changes").eq("entity","appointments").eq("entity_id",id).order("created_at",{ascending:false}).limit(30),

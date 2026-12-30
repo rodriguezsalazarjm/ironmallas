@@ -10,9 +10,10 @@ export const requireAdmin = cache(async () => {
   await connection();
   if (!supabaseConfig()) redirect("/admin/login");
   const db = await createSupabaseServer();
-  const { data: { user }, error } = await db.auth.getUser();
-  if (error || !user) redirect("/admin/login");
-  const { data: profile, error: profileError } = await db.from("profiles").select("*").eq("id", user.id).eq("active", true).single();
+  // Signature and expiry are verified locally; the active profile below is what grants access, on every request.
+  const { data, error } = await db.auth.getClaims();
+  if (error || !data) redirect("/admin/login");
+  const { data: profile, error: profileError } = await db.from("profiles").select("*").eq("id", data.claims.sub).eq("active", true).single();
   if (profileError || !profile || !["ADMIN", "SUPERADMIN"].includes(profile.role)) redirect("/admin/login?error=access");
   return { db, profile };
 });

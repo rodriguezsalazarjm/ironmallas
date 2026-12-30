@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
 import { date } from "@/features/admin/data";
 import { dashboardPeriod } from "@/features/dashboard/period";
 import { dashboardData } from "@/features/dashboard/data";
@@ -8,7 +9,7 @@ import { sourceLabel } from "@/features/leads/sources";
 const entities:Record<string,{label:string;path?:string;detail?:boolean}>={contacts:{label:"Contacto",path:"/admin/clientes"},leads:{label:"Oportunidad",path:"/admin/leads"},appointments:{label:"Cita",path:"/admin/agenda"},quotes:{label:"Cotización",path:"/admin/cotizaciones"},installations:{label:"Instalación",path:"/admin/instalaciones"},tasks:{label:"Tarea"},payments:{label:"Pago"},reviews:{label:"Reseña",path:"/admin/resenas",detail:false},pricing_rules:{label:"Tarifa"},settings:{label:"Configuración"},content_entries:{label:"Contenido (histórico)"},profiles:{label:"Usuario"}};
 const actions:Record<string,string>={INSERT:"creado",UPDATE:"actualizado",DELETE:"eliminado",insert:"creado",update:"actualizado",delete:"eliminado"};
 export default async function Dashboard({searchParams}:PageProps<"/admin">){
-  const params=await searchParams;
+  await requireAdmin();const params=await searchParams;
   let period,periodError="";
   try{period=dashboardPeriod(params.from,params.to);}catch{period=dashboardPeriod(undefined,undefined);periodError="El período no es válido. Se muestra el mes actual de Santiago.";}
   const data=await dashboardData(period);const m=data.metrics;

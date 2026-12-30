@@ -6,7 +6,7 @@ import {saveAppointment} from "./actions";
 import {appointmentLabels,appointmentStatuses,ZONE_OPTIONS} from "./schema";
 import {santiagoInput} from "@/features/crm/time";
 import {Field,fieldClass,primaryClass} from "@/features/crm/ui";
-export function AppointmentForm({appointment,contacts,leads,profiles,contactId,defaultStart,defaultEnd}:{appointment?:Appointment;contacts:Contact[];leads:Pick<Lead,"id"|"contact_id"|"service">[];profiles:Pick<Profile,"id"|"full_name">[];contactId?:string;defaultStart?:string;defaultEnd?:string}) {
+export function AppointmentForm({appointment,contacts,leads,profiles,contactId,defaultStart,defaultEnd}:{appointment?:Appointment;contacts:Pick<Contact,"id"|"name"|"phone"|"address"|"commune"|"unit">[];leads:Pick<Lead,"id"|"contact_id"|"service">[];profiles:Pick<Profile,"id"|"full_name">[];contactId?:string;defaultStart?:string;defaultEnd?:string}) {
   const [message,action,pending]=useActionState(saveAppointment,"");
   const [selected,setSelected]=useState(appointment?.contact_id ?? contactId ?? "");
   const contact=contacts.find(c=>c.id===selected);
