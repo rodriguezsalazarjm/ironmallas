@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, MapPin, Play, X } from "lucide-react";
 
@@ -13,41 +13,6 @@ const filters: Array<{ value: "all" | ProjectCategory; label: string }> = [
   { value: "cortinas", label: "Cortinas" },
   { value: "videos", label: "Videos" },
 ];
-
-/** Loads video metadata (first frame) only when the card scrolls into view. */
-function VideoThumb({ src }: { src: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <video
-      ref={ref}
-      src={visible ? `${src}#t=0.5` : undefined}
-      muted
-      playsInline
-      preload="metadata"
-      tabIndex={-1}
-      aria-hidden="true"
-      className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
-    />
-  );
-}
 
 export function PortfolioGallery({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<"all" | ProjectCategory>("all");
@@ -66,7 +31,7 @@ export function PortfolioGallery({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      <div role="toolbar" aria-label="Filtrar proyectos" className="mt-10 flex flex-wrap justify-center gap-2">
+      <div role="group" aria-label="Filtrar proyectos" className="mt-10 flex flex-wrap justify-center gap-2">
         {filters.map((f) => (
           <button
             key={f.value}
@@ -89,6 +54,7 @@ export function PortfolioGallery({ projects }: { projects: Project[] }) {
       <ul className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-flow-row-dense sm:auto-rows-[15rem] sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:auto-rows-[17rem]">
         {visible.map((project, index) => {
           const tall = (project.height ?? 0) > (project.width ?? 0);
+          const thumb = project.type === "image" ? project.src : project.poster;
           return (
             <li
               key={project.id}
@@ -100,21 +66,20 @@ export function PortfolioGallery({ projects }: { projects: Project[] }) {
                 className="group relative block size-full overflow-hidden rounded-2xl bg-navy-900 text-left shadow-card"
                 aria-label={`Ver ${project.type === "video" ? "video" : "foto"}: ${project.title}, ${project.location}`}
               >
-                {project.type === "image" ? (
+                {/* Videos never load here: on slow links their downloads starved the quote form's response. */}
+                {thumb && (
                   <Image
-                    src={project.src}
+                    src={thumb}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
-                ) : (
-                  <>
-                    <VideoThumb src={project.src} />
-                    <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-orange-500 text-navy-950 shadow-glow transition group-hover:scale-110">
-                      <Play className="ml-1 size-7" fill="currentColor" aria-hidden="true" />
-                    </span>
-                  </>
+                )}
+                {project.type === "video" && (
+                  <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-orange-500 text-navy-950 shadow-glow transition group-hover:scale-110">
+                    <Play className="ml-1 size-7" fill="currentColor" aria-hidden="true" />
+                  </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/95 via-navy-950/60 to-transparent p-5 pt-16">
                   <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-orange-400">
@@ -145,7 +110,7 @@ export function PortfolioGallery({ projects }: { projects: Project[] }) {
           if (e.key === "ArrowRight") step(1);
           if (e.key === "ArrowLeft") step(-1);
         }}
-        className="m-auto max-h-[92dvh] w-[min(64rem,calc(100%-1.5rem))] overflow-visible bg-transparent p-0 text-white"
+        className="m-auto max-h-[92dvh] w-[min(64rem,calc(100%-1.5rem))] overflow-y-auto bg-transparent p-0 text-white"
       >
         {current && (
           <div className="animate-fade-in">

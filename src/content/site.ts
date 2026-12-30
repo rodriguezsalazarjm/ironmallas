@@ -1,4 +1,5 @@
 import type { SiteContent } from "./types";
+import { company } from "./company";
 
 /**
  * Commercial content recovered from the WordPress export
@@ -7,14 +8,16 @@ import type { SiteContent } from "./types";
  * confirmed by the business before launch — see docs/MIGRACION.md §6.
  */
 
-const UPLOADS = "https://ironmallas.cl/wp-content/uploads/2026/04";
+// Medios servidos desde public/media (el WordPress original ya no existe).
+const UPLOADS = "/media";
 
 export const siteContent: SiteContent = {
   brand: {
     name: "Iron Mallas",
-    legalName: "IRON MALLAS.CL",
+    legalName: company.legalName,
     tagline: "Seguridad real. Trabajo bien hecho.",
-    logo: { src: `${UPLOADS}/Recurso-2.png`, alt: "Iron Mallas", width: 1421, height: 279 },
+    // Logotipo oficial (versión para fondos oscuros) servido desde el propio sitio.
+    logo: { src: "/brand/logo.png", alt: "Iron Mallas", width: 1421, height: 279 },
     mascot: { src: `${UPLOADS}/Recurso-4.png`, alt: "", width: 1629, height: 1547 },
   },
 
@@ -240,12 +243,12 @@ export const siteContent: SiteContent = {
     { id: "p09", type: "image", category: "mallas", src: `${UPLOADS}/20251017_140745-scaled.webp`, width: 2560, height: 1196, title: "Balcón multifilamento", location: "La Florida", description: "Nylon trenzado 0,9 mm con tratamiento antioxidante para condiciones climáticas exigentes. Vida útil de hasta 5 años." },
     { id: "p10", type: "image", category: "cortinas", src: `${UPLOADS}/20251122_161700-scaled.webp`, width: 2560, height: 1196, title: "Cortinas Roller Blackout", location: "Santiago Centro", description: "Instalación en oficinas corporativas. Bloqueo total de luz, aislamiento térmico y privacidad completa para salas de reunión." },
     { id: "p11", type: "image", category: "cortinas", src: `${UPLOADS}/20251122_155614-scaled.webp`, width: 2560, height: 1196, title: "Roller Blackout — acabado final", location: "Santiago Centro", description: "Vista del ajuste y nivelación definitiva. Sistema de fijación oculto para un acabado completamente limpio y profesional." },
-    { id: "v01", type: "video", category: "videos", src: `${UPLOADS}/20251219_181637.mp4`, title: "Instalación en balcón", location: "Maipú", description: "Proceso completo de instalación: desde la estructura metálica hasta el tensado final con ganchos certificados." },
-    { id: "v02", type: "video", category: "videos", src: `${UPLOADS}/20251209_202409.mp4`, title: "Tensado profesional de malla", location: "Providencia", description: "Demostración del tensado de malla multifilamento. Cada punto de anclaje es controlado para uniformidad y firmeza." },
-    { id: "v03", type: "video", category: "videos", src: `${UPLOADS}/20251209_183335.mp4`, title: "Malla en terraza de piso alto", location: "Las Condes", description: "Trabajo especializado en altura con procedimientos certificados para entornos con viento y exposición solar." },
-    { id: "v04", type: "video", category: "videos", src: `${UPLOADS}/20251202_150437.mp4`, title: "Proyecto multivano", location: "San Bernardo", description: "Instalación en múltiples ventanas de departamento en un mismo día. Resultado limpio y uniforme para toda la familia." },
-    { id: "v05", type: "video", category: "videos", src: `${UPLOADS}/20251106_191454.mp4`, title: "Montaje de estructura metálica", location: "Peñalolén", description: "Detalle del proceso de montaje de la estructura perimetral de acero que garantiza el correcto tensado de la malla." },
-    { id: "v06", type: "video", category: "videos", src: `${UPLOADS}/20251101_141021.mp4`, title: "Proyecto residencial completo", location: "Pudahuel", description: "Malla monofilamento con tratamiento UV en balcón de edificio. Adaptación exacta al contorno estructural existente." },
+    { id: "v01", type: "video", category: "videos", src: `${UPLOADS}/20251219_181637.mp4`, poster: `${UPLOADS}/20251219_181637-poster.webp`, title: "Instalación en balcón", location: "Maipú", description: "Proceso completo de instalación: desde la estructura metálica hasta el tensado final con ganchos certificados." },
+    { id: "v02", type: "video", category: "videos", src: `${UPLOADS}/20251209_202409.mp4`, poster: `${UPLOADS}/20251209_202409-poster.webp`, title: "Tensado profesional de malla", location: "Providencia", description: "Demostración del tensado de malla multifilamento. Cada punto de anclaje es controlado para uniformidad y firmeza." },
+    { id: "v03", type: "video", category: "videos", src: `${UPLOADS}/20251209_183335.mp4`, poster: `${UPLOADS}/20251209_183335-poster.webp`, title: "Malla en terraza de piso alto", location: "Las Condes", description: "Trabajo especializado en altura con procedimientos certificados para entornos con viento y exposición solar." },
+    { id: "v04", type: "video", category: "videos", src: `${UPLOADS}/20251202_150437.mp4`, poster: `${UPLOADS}/20251202_150437-poster.webp`, title: "Proyecto multivano", location: "San Bernardo", description: "Instalación en múltiples ventanas de departamento en un mismo día. Resultado limpio y uniforme para toda la familia." },
+    { id: "v05", type: "video", category: "videos", src: `${UPLOADS}/20251106_191454.mp4`, poster: `${UPLOADS}/20251106_191454-poster.webp`, title: "Montaje de estructura metálica", location: "Peñalolén", description: "Detalle del proceso de montaje de la estructura perimetral de acero que garantiza el correcto tensado de la malla." },
+    { id: "v06", type: "video", category: "videos", src: `${UPLOADS}/20251101_141021.mp4`, poster: `${UPLOADS}/20251101_141021-poster.webp`, title: "Proyecto residencial completo", location: "Pudahuel", description: "Malla monofilamento con tratamiento UV en balcón de edificio. Adaptación exacta al contorno estructural existente." },
   ],
 
   schedule: {
@@ -343,7 +346,7 @@ export const siteContent: SiteContent = {
       "Remodelación general",
       "Otro / No sé aún",
     ],
-    privacyNote: "Tus datos se usan solo para responder tu solicitud y no se comparten con terceros.",
+    privacyNote: "Usamos tus datos solo para responder tu solicitud y preparar tu cotización. Detalles en la política de privacidad.",
   },
 
   footer: {

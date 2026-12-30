@@ -92,6 +92,8 @@ export type Project = {
   type: "image" | "video";
   category: ProjectCategory;
   src: string;
+  /** Still shown in the gallery; a video only downloads when opened. */
+  poster?: string;
   width?: number;
   height?: number;
   title: string;

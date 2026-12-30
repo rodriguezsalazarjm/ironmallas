@@ -1,7 +1,9 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import type { SiteContent } from "@/content/types";
+import { company, companyIdentification } from "@/content/company";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { telUrl, whatsappUrl } from "@/lib/links";
 
@@ -70,9 +72,9 @@ export function Footer({ brand, contact, nav, services, footer }: FooterProps) {
           <FooterColumn title="Servicios">
             {serviceLinks.map((label) => (
               <li key={label}>
-                <a href="#servicios" className="text-sm text-white/70 transition hover:text-orange-400">
+                <Link href="/#servicios" className="inline-flex min-h-11 items-center text-sm text-white/80 transition hover:text-orange-400">
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
           </FooterColumn>
@@ -80,9 +82,9 @@ export function Footer({ brand, contact, nav, services, footer }: FooterProps) {
           <FooterColumn title="Navegación">
             {nav.map((item) => (
               <li key={item.href}>
-                <a href={item.href} className="text-sm text-white/70 transition hover:text-orange-400">
+                <Link href={item.href.startsWith("#") ? `/${item.href}` : item.href} className="inline-flex min-h-11 items-center text-sm text-white/80 transition hover:text-orange-400">
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </FooterColumn>
@@ -107,7 +109,8 @@ export function Footer({ brand, contact, nav, services, footer }: FooterProps) {
 
         <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CopyrightYear /> <span className="text-white/80">{brand.legalName}</span> — Todos los derechos reservados.
+            © <CopyrightYear /> <span className="text-white/80">{brand.name}</span> — Todos los derechos reservados.
+            <span className="mt-1 block">{companyIdentification} · {company.address}</span>
           </p>
           <p>
             Diseñado por{" "}
