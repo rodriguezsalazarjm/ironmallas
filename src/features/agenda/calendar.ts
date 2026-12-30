@@ -1,6 +1,6 @@
 import { fromSantiagoInput, santiagoInput } from "@/features/crm/time";
 
-export const AGENDA_VIEWS = { day: "Día", week: "Semana", month: "Mes", year: "Año", list: "Listado" } as const;
+export const AGENDA_VIEWS = { day: "Día", week: "Semana", month: "Mes", year: "Año", list: "Listado", jobs: "Instalaciones del mes" } as const;
 export type AgendaView = keyof typeof AGENDA_VIEWS;
 export const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 

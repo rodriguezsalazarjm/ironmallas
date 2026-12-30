@@ -6,10 +6,11 @@ import {ActionForm} from "@/components/admin/action-form";
 import {fieldClass,Field} from "@/features/crm/ui";
 import {agendaStatuses,isVisit,type AgendaEntry} from "@/features/appointments/unified";
 import {quickSchedule,cancelAgendaEntry} from "@/features/appointments/actions";
+import {MonthJobs,MonthSummary} from "./month-jobs";
 import {WEEKDAYS,addDays,dayKeyOf,dayLabel,daysInMonth,monthName,startOfWeek,timeOf,weekday,type AgendaView} from "./calendar";
 
-type Tech={id:string;name:string;active:boolean};
-type Props={view:AgendaView;date:string;today:string;first:string;last:string;entries:AgendaEntry[];names:Record<string,string>;phones:Record<string,string>;technicians:Tech[]};
+type Tech={id:string;name:string;active:boolean;installer:boolean};
+type Props={view:AgendaView;date:string;today:string;first:string;last:string;entries:AgendaEntry[];summary:Pick<AgendaEntry,"status">[];names:Record<string,string>;phones:Record<string,string>;technicians:Tech[]};
 const HOUR_PX=56;
 const closed=(e:AgendaEntry)=>e.status==="cancelled"||e.status==="completed";
 
@@ -39,13 +40,14 @@ export function AgendaBoard(props:Props){
   const byDay=useMemo(()=>{const map=new Map<string,AgendaEntry[]>();for(const e of props.entries){const k=dayKeyOf(e.starts_at);const day=map.get(k);if(day)day.push(e);else map.set(k,[e]);}return map;},[props.entries]);
   const common={...props,byDay,open:setSelected};
   return <>
-    <Legend/>
+    {props.view==="jobs"?<><MonthSummary jobs={props.summary}/><MonthJobs date={props.date} today={props.today} onOpen={setSelectedId} dayHref={d=>`/admin/agenda?view=day&date=${d}&kind=installation`}
+      jobs={props.entries.map(e=>({id:e.id,starts_at:e.starts_at,name:props.names[e.contact_id]??"Cliente",commune:e.commune,technician:props.technicians.find(t=>t.id===e.technician_id)?.name??null,status:e.status,href:e.href}))}/></>:<Legend/>}
     {props.view==="day"&&<TimeGrid {...common} days={[props.date]}/>}
     {props.view==="week"&&<WeekView {...common}/>}
     {props.view==="month"&&<MonthView {...common}/>}
     {props.view==="year"&&<YearView {...common}/>}
     {props.view==="list"&&<ListView {...common}/>}
-    {!props.entries.length&&<p className="mt-4 rounded-2xl border border-dashed border-line bg-white p-5 text-sm text-ink-soft">No hay eventos registrados en este período con los filtros actuales. Selecciona un horario para crear una visita, o programa un trabajo desde su cotización aceptada.</p>}
+    {!props.entries.length&&props.view!=="jobs"&&<p className="mt-4 rounded-2xl border border-dashed border-line bg-white p-5 text-sm text-ink-soft">No hay eventos registrados en este período con los filtros actuales. Selecciona un horario para crear una visita, o programa un trabajo desde su cotización aceptada.</p>}
     {selected&&<EventDrawer entry={selected} {...props} onClose={()=>setSelected(null)}/>}
   </>;
 }
@@ -208,7 +210,7 @@ function EventDrawer({entry,names,phones,technicians,onClose}:Props&{entry:Agend
             <div className="grid grid-cols-2 gap-3"><Field label="Fecha"><input type="date" name="date" defaultValue={day} required className={fieldClass}/></Field><Field label="Hora"><input type="time" name="time" defaultValue={timeOf(entry.starts_at)} required step={900} className={fieldClass}/></Field></div>
             <Field label={entry.source==="installation"?"Duración estimada (min, opcional)":"Duración (min)"}><input type="number" name="duration" min={15} max={1440} step={15} defaultValue={entry.duration_minutes??""} required={entry.source==="appointment"&&!cal} disabled={cal} className={fieldClass}/></Field>
             {cal&&<input type="hidden" name="duration" value=""/>}
-            <Field label="Técnico"><select name="technician" defaultValue={entry.technician_id??""} className={fieldClass}><option value="">Sin asignar</option>{technicians.filter(t=>t.active||t.id===entry.technician_id).map(t=><option key={t.id} value={t.id}>{t.name}{t.active?"":" (inactivo)"}</option>)}</select></Field>
+            <Field label="Técnico"><select name="technician" defaultValue={entry.technician_id??""} className={fieldClass}><option value="">Sin asignar</option>{technicians.filter(t=>(t.active&&!(t.installer&&entry.source==="appointment"))||t.id===entry.technician_id).map(t=><option key={t.id} value={t.id}>{t.name}{t.active?"":" (inactivo)"}</option>)}</select></Field>
             <Field label="Motivo (se informa al cliente si cambia el horario)"><input name="reason" maxLength={500} className={fieldClass}/></Field>
           </ActionForm></section>
         <section className="mt-4 rounded-2xl border border-red-200 p-4"><h3 className="mb-3 font-display text-lg font-semibold text-red-800">Cancelar</h3>

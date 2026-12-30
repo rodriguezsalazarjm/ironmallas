@@ -1,6 +1,6 @@
 // Contract for versioned SQL migrations. Regenerate from an authorized Supabase development project after applying.
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
-export type Profile = { id: string; full_name: string; role: "SUPERADMIN" | "ADMIN"; active: boolean; created_at: string };
+export type Profile = { id: string; full_name: string; role: "SUPERADMIN" | "ADMIN" | "INSTALADOR"; active: boolean; created_at: string };
 export type Contact = { id: string; name: string; phone: string | null; email: string | null; whatsapp: string | null; address: string | null; unit: string | null; commune: string | null; region: string | null; location_url: string | null; latitude: number | null; longitude: number | null; notes: string | null; source: string; first_contact_at: string; consent: boolean; consent_at: string | null; is_client: boolean; created_at: string; updated_at: string };
 export type LeadStatus = { id: string; key: string; name: string; position: number; active: boolean; is_final: boolean };
 export type Lead = { id: string; contact_id: string; service: string; message: string | null; status_id: string; source: string; tracking: Record<string, string>; consent: boolean; consent_at: string; created_at: string; last_activity_at: string; next_follow_up_at: string | null; assigned_to: string | null; external_id: string | null; campaign: string | null; ad_name: string | null; source_confidence: "observed" | "self_declared"; campaign_attribution: "none" | "observed" | "unconfirmed"; legal_basis: "consent" | "precontractual"; next_action: string | null };
@@ -49,6 +49,8 @@ export type Database = { public: {
     bootstrap_admin_profile: { Args: { p_user_id: string; p_full_name: string }; Returns: undefined };
     log_contact_export: { Args: { p_contact_id: string }; Returns: undefined };
     manage_profile: { Args: { p_user_id: string; p_full_name: string; p_role: string; p_active: boolean }; Returns: undefined };
+    manage_installer: { Args: { p_user_id: string; p_full_name: string; p_active: boolean }; Returns: undefined };
+    installer_jobs: { Args: { p_from?: string; p_to?: string; p_id?: string }; Returns: Json };
     sync_cal_booking: { Args: { p_event_key: string; p_event_type: string; p_payload: Json }; Returns: string };
     schedule_conflict: { Args: { p_technician: string; p_starts: string; p_ends: string | null; p_appointment?: string | null; p_installation?: string | null }; Returns: Json };
     issue_attendance_token: { Args: { p_token_hash: string; p_entity: string; p_entity_id: string; p_starts: string; p_expires: string }; Returns: undefined };
