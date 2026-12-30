@@ -1,6 +1,6 @@
 # Actualización del panel · 30-12-2026
 
-Rama: `feat/admin-panel-upgrade` (sale de `feat/ironmallas-complete`). **Nada de esto está en producción**: no se desplegó código, no se aplicaron migraciones, no se tocó el DNS y no se enviaron correos reales.
+Rama: `feat/admin-panel-upgrade` (sale de `feat/ironmallas-complete`). **Las tres migraciones se aplicaron en producción el 30-12-2026, con autorización.** El código sigue sin desplegar; no se tocó el DNS ni se enviaron correos reales.
 
 ## Qué cambia
 
@@ -15,19 +15,19 @@ Rama: `feat/admin-panel-upgrade` (sale de `feat/ironmallas-complete`). **Nada de
 
 ## Migraciones (en este orden)
 
-1. `20261230120000_installer_role.sql`
+1. `20261230134711_installer_role.sql`
    - Agrega el rol y las funciones de instalador, con dos índices.
    - `private.is_admin()` ahora exige rol ADMIN o SUPERADMIN. Antes aceptaba cualquier perfil activo.
    - Corrige un error previo: faltaba el permiso para actualizar `duration_minutes`, `building`, `unit`, `floor` y `access_notes` en `installations`. Sin él, programar o asignar una instalación desde el panel falla siempre.
-2. `20261230121000_lead_search.sql`: extensión `pg_trgm`, funciones de búsqueda e índices.
-3. `20261230122000_lead_export.sql`: exportación por lotes, con registro de auditoría.
+2. `20261230134738_lead_search.sql`: extensión `pg_trgm`, funciones de búsqueda e índices.
+3. `20261230134747_lead_export.sql`: exportación por lotes, con registro de auditoría.
 
 Son incrementales: no borran ni reescriben registros. Las instalaciones sin instalador siguen sin asignar.
 
 ## Despliegue
 
 1. Respaldar la base de datos.
-2. Aplicar las tres migraciones **antes** que el código. Los cambios son aditivos, así que la versión actual del panel debería seguir funcionando con la base migrada (revisado en el código, no ensayado); la versión nueva no funciona sin ellas. Si se aplican con el MCP de Supabase, la versión remota toma otra marca de tiempo: renombrar los archivos locales para que coincidan.
+2. ~~Aplicar las tres migraciones.~~ Hecho el 30-12-2026. Los datos quedaron idénticos (huella de todas las tablas) y los permisos se probaron en un bloque revertido. Respaldo parcial en `.local/backups/20261230-pre-admin-panel-upgrade/`: no incluye `lead_activities`, `audit_logs` ni `privacy_requests`, que la clave de la app no puede leer.
 3. Desplegar la rama y probar: ingreso de administrador, Leads (buscar y exportar), Agenda → Instalaciones del mes, crear un instalador e ingresar con su cuenta.
 4. Activar el correo (sección siguiente).
 

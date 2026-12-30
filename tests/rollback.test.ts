@@ -23,7 +23,7 @@ test("the December 2026 panel upgrade can be rolled back and applied again witho
   assert.equal((await db.query("select 1 from public.contacts")).rows.length, 1);
   await db.exec("reset role");
 
-  for (const name of ["20261230120000_installer_role", "20261230121000_lead_search", "20261230122000_lead_export"]) await db.exec(await sql(`migrations/${name}.sql`));
+  for (const name of ["20261230134711_installer_role", "20261230134738_lead_search", "20261230134747_lead_export"]) await db.exec(await sql(`migrations/${name}.sql`));
   assert.ok(await leftovers() > 0);
   await db.close();
 });

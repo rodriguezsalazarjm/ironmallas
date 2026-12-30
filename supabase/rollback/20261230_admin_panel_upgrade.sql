@@ -1,4 +1,4 @@
--- Reversión manual de 20261230120000, 20261230121000 y 20261230122000.
+-- Reversión manual de 20261230134711, 20261230134738 y 20261230134747.
 -- Ejecutar solo DESPUÉS de volver al código anterior. No borra ni modifica registros de negocio.
 -- Se conservan a propósito:
 --   * private.is_admin() estricto y el rol INSTALADOR en la restricción: la versión anterior
