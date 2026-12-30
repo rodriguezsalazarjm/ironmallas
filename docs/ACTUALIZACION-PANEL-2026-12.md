@@ -1,6 +1,6 @@
 # Actualización del panel · 30-12-2026
 
-Rama: `feat/admin-panel-upgrade` (sale de `feat/ironmallas-complete`). **Las tres migraciones se aplicaron en producción el 30-12-2026, con autorización.** El código sigue sin desplegar; no se tocó el DNS ni se enviaron correos reales.
+Rama: `feat/admin-panel-upgrade` (sale de `feat/ironmallas-complete`). **En producción desde el 30-12-2026, con autorización del propietario:** migraciones aplicadas y código desplegado en https://ironmallas.cl (`dpl_DPQ2uefoBWhfGyfT5BrRj5jrGiK2`, CLI, desde esta rama). Versión anterior, para revertir: `dpl_7q72usepT7oKVNpZzLAHCcdMqxTQ`. No se tocó el DNS.
 
 ## Qué cambia
 
@@ -28,26 +28,24 @@ Son incrementales: no borran ni reescriben registros. Las instalaciones sin inst
 
 1. Respaldar la base de datos.
 2. ~~Aplicar las tres migraciones.~~ Hecho el 30-12-2026. Los datos quedaron idénticos (huella de todas las tablas) y los permisos se probaron en un bloque revertido. Respaldo parcial en `.local/backups/20261230-pre-admin-panel-upgrade/`: no incluye `lead_activities`, `audit_logs` ni `privacy_requests`, que la clave de la app no puede leer.
-3. Desplegar la rama y probar: ingreso de administrador, Leads (buscar y exportar), Agenda → Instalaciones del mes, crear un instalador e ingresar con su cuenta.
-4. Activar el correo (sección siguiente).
+3. ~~Desplegar la rama~~ (hecho). Probar con cuentas reales: ingreso de administrador, Leads (buscar y exportar), Agenda → Instalaciones del mes, crear un instalador e ingresar con su cuenta.
+4. Comprobar el correo (sección siguiente).
 
 No hay variables de entorno nuevas.
 
-## Activar el correo
+## Correo
 
 La dirección real es `contacto@ironmallas.cl`. El dominio `ironmayas.cl` no existe.
 
-1. En Resend: verificar `ironmallas.cl` y crear la clave.
-2. En Vercel: cargar `RESEND_API_KEY`, `RESEND_FROM_EMAIL` y `LEADS_NOTIFY_EMAIL`, y volver a desplegar.
-3. En `/admin/notificaciones`, como SUPERADMIN: fijar el destinatario y habilitar.
-4. Crear la tarea de cron-job.org ([CRON-NOTIFICACIONES.md](CRON-NOTIFICACIONES.md)). Se necesita para los reintentos y los recordatorios.
-5. Enviar un formulario de prueba y confirmar que llega a la casilla de Titan.
-
-**Atención:** al 30-12-2026 había 6 avisos de leads antiguos en cola. Al procesarse la cola por primera vez se enviarán al destinatario interno.
+- **Causa:** las variables de Resend ya estaban en Vercel, pero el código anterior exigía además preferencias guardadas en `/admin/notificaciones` y nunca se guardaron. Los avisos quedaban en cola sin intentos.
+- **Ahora:** sin preferencias guardadas, basta `LEADS_NOTIFY_EMAIL` para enviar el aviso de cada lead nuevo. Las preferencias que se guarden en el panel tienen prioridad.
+- **Por comprobar:** dominio verificado en Resend y recepción real en Titan.
+- **Cola antigua:** al 30-12-2026 hay 6 avisos pendientes. Se envían al pulsar "Procesar avisos pendientes" o cuando corra la tarea programada.
+- **Reintentos y recordatorios:** necesitan la tarea de cron-job.org ([CRON-NOTIFICACIONES.md](CRON-NOTIFICACIONES.md)).
 
 ## Reversión
 
-1. Volver a desplegar la versión anterior en Vercel. Los cambios de la base son aditivos, así que no hace falta revertirla. Si ya hay instaladores, desactivarlos antes.
+1. Volver a la versión anterior: `npx vercel rollback dpl_7q72usepT7oKVNpZzLAHCcdMqxTQ`. Los cambios de la base son aditivos, así que no hace falta revertirla. Si ya hay instaladores, desactivarlos antes.
 2. Solo si además se quiere limpiar la base: ejecutar `supabase/rollback/20261230_admin_panel_upgrade.sql`. No borra registros; desactiva las cuentas de instalador y conserva la regla estricta de `is_admin()`. Probado en `tests/rollback.test.ts`. Para volver a migrar después, quitar antes esas tres versiones del historial de migraciones.
 
 ## Pruebas

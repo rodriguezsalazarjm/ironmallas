@@ -163,6 +163,6 @@ Se conservaron los cambios anteriores y archivos sin seguimiento, incluida la co
   4. **cron-job.org:** URL `https://ironmallas.cl/api/notifications/process`.
   5. **Hostgator:** dar de baja el hosting de WordPress **sin** cancelar el correo Titan ni el dominio.
 
-## 30-dic-2026 — Actualización integral del panel (base migrada, código sin desplegar)
+## 30-dic-2026 — Actualización integral del panel (en producción)
 
-Rama `feat/admin-panel-upgrade`, con tres migraciones **ya aplicadas en producción**; falta desplegar el código. Orden de despliegue, activación del correo, reversión y pruebas: [ACTUALIZACION-PANEL-2026-12.md](ACTUALIZACION-PANEL-2026-12.md).
+Rama `feat/admin-panel-upgrade`, con tres migraciones **ya aplicadas** y código desplegado en https://ironmallas.cl. Orden de despliegue, activación del correo, reversión y pruebas: [ACTUALIZACION-PANEL-2026-12.md](ACTUALIZACION-PANEL-2026-12.md).
