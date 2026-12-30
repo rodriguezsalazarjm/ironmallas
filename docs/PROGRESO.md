@@ -162,3 +162,7 @@ Se conservaron los cambios anteriores y archivos sin seguimiento, incluida la co
   3. **Cal.com:** webhook `https://ironmallas.cl/api/webhooks/cal` e ICS Feed `https://ironmallas.cl/api/agenda/busy/<AGENDA_ICS_TOKEN>`.
   4. **cron-job.org:** URL `https://ironmallas.cl/api/notifications/process`.
   5. **Hostgator:** dar de baja el hosting de WordPress **sin** cancelar el correo Titan ni el dominio.
+
+## 30-dic-2026 — Actualización integral del panel (sin desplegar)
+
+Rama `feat/admin-panel-upgrade`, con tres migraciones **sin aplicar**. Orden de despliegue, activación del correo, reversión y pruebas: [ACTUALIZACION-PANEL-2026-12.md](ACTUALIZACION-PANEL-2026-12.md).
