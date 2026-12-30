@@ -12,6 +12,7 @@
     "test": "tsx --test tests/*.test.ts",
     "bootstrap:admin": "tsx scripts/bootstrap-admin.ts",
     "test:http": "node scripts/test-http.mjs",
+    "qa": "tsx tests/qa/serve.mts",
     "media:migrate": "tsx scripts/migrate-media.ts",
     "media:inventory": "tsx scripts/inventory-media.ts"
   },
