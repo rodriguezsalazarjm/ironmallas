@@ -24,7 +24,9 @@ test("installer role: only own operational data, enforced by the database", asyn
   await assert.rejects(db.query(`select public.manage_installer('${ADMIN}','Yo',false)`), /not an installer/);
   await assert.rejects(jobs(MONTH), /Forbidden/);
   await db.query("update public.installations set technician_id=$1 where id=any($2::uuid[])", [ANA, [job[0], job[2]]]);
-  await db.query("update public.installations set technician_id=$1 where id=$2", [BRUNO, job[1]]);
+  // Same columns as "Programar instalación" and the agenda drawer.
+  assert.equal((await db.query("update public.installations set technician_id=$1,scheduled_at=scheduled_at,duration_minutes=90,building='Torre A',unit='12',floor='1',access_notes='Citófono',address=address,commune=commune,notes=notes where id=$2 returning id", [BRUNO, job[1]])).rows.length, 1);
+  await assert.rejects(db.query("update public.installations set approved_amount=1 where id=$1", [job[1]]), /permission denied/);
 
   await asUser(db, ANA);
   const mine = await jobs(MONTH);

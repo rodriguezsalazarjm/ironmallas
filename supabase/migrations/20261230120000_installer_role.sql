@@ -19,6 +19,10 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
+-- Corrección: 20261111173128 agregó estas columnas sin permiso de escritura, por lo que programar, reprogramar o asignar
+-- una instalación desde el panel fallaba siempre. La política RLS existente (solo administradores, trabajos no cerrados) sigue aplicando.
+grant update(duration_minutes, building, unit, floor, access_notes) on public.installations to authenticated;
+
 -- Agenda mensual y agenda por instalador consultan por fecha sin filtrar estado.
 create index installations_scheduled_at_idx on public.installations(scheduled_at) where scheduled_at is not null;
 create index installations_technician_scheduled_idx on public.installations(technician_id, scheduled_at) where scheduled_at is not null;

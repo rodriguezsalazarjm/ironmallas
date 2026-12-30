@@ -30,7 +30,7 @@ export default async function InstallersPage() {
           const jobs = upcoming.data.filter(j => j.technician_id === p.id).length;
           return <article className="rounded-xl border border-line p-4" key={p.id}>
             <p className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${p.active ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>{p.active ? "Activo" : "Desactivado"}</span><Link className="underline" href={`/admin/agenda?view=jobs&technician=${p.id}`}>{jobs} {jobs === 1 ? "instalación próxima" : "instalaciones próximas"}</Link></p>
-            <ActionForm key={`${p.full_name}:${p.active}:${emails[i]}`} action={updateInstaller} label="Guardar cambios">
+            <ActionForm action={updateInstaller} label="Guardar cambios">
               <input type="hidden" name="id" value={p.id} />
               <Field label="Nombre"><input name="full_name" className={fieldClass} defaultValue={p.full_name} required minLength={2} maxLength={120} /></Field>
               <Field label="Correo (usuario)"><input name="email" type="email" className={fieldClass} defaultValue={emails[i]} readOnly={!emails[i]} placeholder={emails[i] ? undefined : "No disponible en este momento"} required={!!emails[i]} maxLength={120} /></Field>

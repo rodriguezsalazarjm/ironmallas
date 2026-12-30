@@ -112,7 +112,7 @@ export async function startBackend({ port = 0, leads = 0, latency = 0, serviceKe
         const path = url.pathname.slice(9), data = body ? JSON.parse(body) as Record<string, string> : {};
         if (path === "token") {
           const u = url.searchParams.get("grant_type") === "password" ? users.find(x => x.email === data.email && x.password === data.password) : users.find(x => x.id === data.refresh_token);
-          if (!u || u.banned) return send(400, { code: u ? "user_banned" : "invalid_credentials", msg: "Invalid login credentials" });
+          if (!u || u.banned) return send(400, { error_code: u ? "user_banned" : "invalid_credentials", msg: "Invalid login credentials" });
           return send(200, { access_token: jwt(u), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: u.id, user: publicUser(u) });
         }
         if (path === "logout") return send(204, null);
@@ -122,7 +122,7 @@ export async function startBackend({ port = 0, leads = 0, latency = 0, serviceKe
           const id = path.split("/")[2];
           if (!id && req.method === "GET") return send(200, { users: users.map(publicUser), aud: "authenticated" });
           if (!id) {
-            if (users.some(u => u.email === data.email)) return send(422, { code: "email_exists", msg: "exists" });
+            if (users.some(u => u.email === data.email)) return send(422, { error_code: "email_exists", msg: "exists" });
             const u = { id: randomUUID(), email: data.email, password: data.password, banned: false }; users.push(u);
             await db.query("insert into auth.users values($1)", [u.id]); return send(200, publicUser(u));
           }
