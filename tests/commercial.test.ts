@@ -170,7 +170,7 @@ test("cookies: decisión versionada, sin categorías opcionales si no hay rastre
 });
 
 test("navegación y rutas: menú Comercial, rutas retiradas protegidas y políticas públicas", async () => {
-  assert.deepEqual(commercialItems.map(i => i.label), ["Oportunidades", "Clientes", "Agenda", "Instalaciones", "Pagos", "Generar cotización"]);
+  assert.deepEqual(commercialItems.map(i => i.label), ["Oportunidades", "Clientes", "Agenda", "Instalaciones", "Instaladores", "Pagos", "Generar cotización"]);
   for (const item of commercialItems) await access(new URL(`../src/app/admin/(private)${item.href.replace("/admin", "")}/page.tsx`, import.meta.url));
   for (const retired of ["contenido", "configuracion"]) {
     const source = await readFile(new URL(`../src/app/admin/(private)/${retired}/page.tsx`, import.meta.url), "utf8");

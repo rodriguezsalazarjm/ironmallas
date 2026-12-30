@@ -51,6 +51,9 @@ export type Database = { public: {
     manage_profile: { Args: { p_user_id: string; p_full_name: string; p_role: string; p_active: boolean }; Returns: undefined };
     manage_installer: { Args: { p_user_id: string; p_full_name: string; p_active: boolean }; Returns: undefined };
     installer_jobs: { Args: { p_from?: string; p_to?: string; p_id?: string }; Returns: Json };
+    search_leads: { Args: { p: Json; p_limit: number; p_offset: number }; Returns: Json };
+    search_contacts: { Args: { p: Json; p_limit: number; p_offset: number }; Returns: Json };
+    export_leads: { Args: { p: Json; p_after_created: string | null; p_after_id: string | null; p_limit: number }; Returns: Json };
     sync_cal_booking: { Args: { p_event_key: string; p_event_type: string; p_payload: Json }; Returns: string };
     schedule_conflict: { Args: { p_technician: string; p_starts: string; p_ends: string | null; p_appointment?: string | null; p_installation?: string | null }; Returns: Json };
     issue_attendance_token: { Args: { p_token_hash: string; p_entity: string; p_entity_id: string; p_starts: string; p_expires: string }; Returns: undefined };

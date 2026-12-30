@@ -1,10 +1,11 @@
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { readFile, readdir } from "node:fs/promises";
 export const ADMIN = "11111111-1111-4111-8111-111111111111";
 export const SUPERADMIN = "22222222-2222-4222-8222-222222222222";
 export const OUTSIDER = "33333333-3333-4333-8333-333333333333";
 export async function platformDatabase(seedProfiles=true) {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { pg_trgm } });
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users(id uuid primary key);

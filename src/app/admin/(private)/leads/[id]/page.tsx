@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { BackLink } from "@/components/admin/live-filters";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { date } from "@/features/admin/data";
@@ -26,7 +27,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/adm
     db.from("quotes").select("id,number,status,total,current_version,created_at").eq("lead_id", id).order("created_at", { ascending: false }).limit(20),
   ]);
   if (contact.error || statuses.error || activities.error || profiles.error || quotes.error) throw new Error("No se pudo cargar la ficha completa.");
-  return <><Link href="/admin/leads" className="underline">← Oportunidades</Link>{flags.nuevo==="1"&&<p role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">Oportunidad registrada.</p>}{flags.duplicado==="1"&&<p role="status" className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm">Este número ya tenía una oportunidad abierta reciente: se agregó la nota a su historial en vez de duplicarla.</p>}<h1 className="my-5 text-3xl font-bold text-navy-700">{contact.data.name}</h1>
+  return <><BackLink path="/admin/leads" className="underline">← Oportunidades</BackLink>{flags.nuevo==="1"&&<p role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">Oportunidad registrada.</p>}{flags.duplicado==="1"&&<p role="status" className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm">Este número ya tenía una oportunidad abierta reciente: se agregó la nota a su historial en vez de duplicarla.</p>}<h1 className="my-5 text-3xl font-bold text-navy-700">{contact.data.name}</h1>
     <div className="grid gap-6 xl:grid-cols-[1fr_360px]"><div className="min-w-0 space-y-6"><section className="rounded-2xl border border-line bg-white p-6"><h2 className="text-xl font-semibold">{lead.service}</h2>
       <dl className="my-4 grid gap-3 text-sm">{[["Teléfono",contact.data.phone],["Correo",contact.data.email],["Comuna",contact.data.commune],["Dirección",contact.data.address],["Origen",sourceLabel(lead.source)],["Confianza de la fuente",SOURCE_CONFIDENCE[lead.source_confidence]],["Campaña",lead.campaign?`${lead.campaign}${lead.ad_name?` · ${lead.ad_name}`:""} (${CAMPAIGN_ATTRIBUTION[lead.campaign_attribution]})`:CAMPAIGN_ATTRIBUTION[lead.campaign_attribution]],["Base de tratamiento",LEGAL_BASIS[lead.legal_basis]],["Creación",date(lead.created_at)],["Última actividad",date(lead.last_activity_at)],["Consentimiento",date(lead.consent_at)],["Seguimiento",date(lead.next_follow_up_at)]].map(([k,v]) => <div key={k}><dt className="font-semibold">{k}</dt><dd className="break-words">{v || "Sin informar"}</dd></div>)}</dl><p className="whitespace-pre-wrap break-words">{lead.message || "Sin mensaje adicional."}</p>
       <details className="mt-5"><summary>Atribución de la solicitud</summary><dl className="mt-3 text-sm">{Object.entries(lead.tracking).map(([k,v]) => <div className="break-words" key={k}><dt className="font-semibold">{k}</dt><dd>{v}</dd></div>)}</dl></details>
