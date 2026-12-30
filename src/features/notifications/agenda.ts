@@ -7,6 +7,7 @@ import {company} from "@/content/company";
 import {renderAgendaEmail,type AgendaKind} from "./agenda-templates";
 import {agendaNoticeVerdict} from "./agenda-rules";
 import {claimNotification,releaseFailure} from "./queue";
+import {logMail} from "./config";
 import {MAX_ATTEMPTS,providerVerdict} from "./queue-rules";
 
 export const AGENDA_KINDS:AgendaKind[]=["agenda_scheduled","agenda_rescheduled","agenda_cancelled","agenda_reminder"];
@@ -58,12 +59,12 @@ export async function dispatchAgendaNotices(db:Db,resend:Resend,from:string,admi
       const to=audience==="admin"?adminRecipient:contact!.data!.email!;
       const {error}=await resend.emails.send({from,to,subject:email.subject,text:email.text,replyTo:company.email},{idempotencyKey:`notification-${n.id}`}).catch(()=>({error:{name:"network_error"}}));
       const result=providerVerdict(error);
-      if(result!=="ok"){failed++;await releaseFailure(db,n.id,attempt,"El proveedor rechazó o no respondió; revisa remitente, dominio verificado y destinatario.",result==="review");continue;}
+      if(result!=="ok"){failed++;logMail("rejected",{id:n.id,kind:n.kind,attempt,code:error?.name});await releaseFailure(db,n.id,attempt,"El proveedor rechazó o no respondió; revisa remitente, dominio verificado y destinatario.",result==="review");continue;}
       const stored=await db.from("notifications").update({status:"sent",sent_at:new Date().toISOString(),last_error:null,recipient:to,subject:email.subject}).eq("id",n.id);
       // Accepted by the provider: do not mark failed (a retry would collide with the idempotency key).
       if(stored.error){failed++;await db.from("notifications").update({attempts:MAX_ATTEMPTS,last_error:"Proveedor aceptó; no se pudo confirmar el estado local. Revisar antes de reintentar."}).eq("id",n.id);continue;}
       sent++;
-    }catch(error){failed++;await releaseFailure(db,n.id,attempt,error instanceof Error?error.message:"No se pudo enviar");}
+    }catch(error){failed++;logMail("agenda_failed",{id:n.id,kind:n.kind,attempt});await releaseFailure(db,n.id,attempt,error instanceof Error?error.message:"No se pudo enviar");}
   }
   return {sent,failed,skipped};
 }

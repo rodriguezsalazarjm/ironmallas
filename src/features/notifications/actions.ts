@@ -12,5 +12,5 @@ export async function saveNotificationSettings(_:ActionState,form:FormData):Prom
 }
 export async function processNotifications(_:ActionState):Promise<ActionState>{
   void _;const {profile}=await requireAdmin();if(profile.role!=="SUPERADMIN")return {ok:false,message:"Permiso insuficiente."};
-  try{const result=await dispatchNotifications();revalidatePath("/admin/notificaciones");return {ok:result.configured,message:result.configured?`${result.sent} avisos aceptados por el proveedor; ${result.failed} fallidos.`:"Configura Resend, remitente y preferencias antes de enviar avisos."};}catch{return {ok:false,message:"No se pudieron procesar los avisos. Las solicitudes permanecen guardadas."};}
+  try{const result=await dispatchNotifications();revalidatePath("/admin/notificaciones");return {ok:result.configured,message:result.configured?`${result.sent} avisos aceptados por el proveedor; ${result.failed} fallidos.`:`No se envió nada. Falta: ${result.missing.join(", ")}.`};}catch{return {ok:false,message:"No se pudieron procesar los avisos. Las solicitudes permanecen guardadas."};}
 }

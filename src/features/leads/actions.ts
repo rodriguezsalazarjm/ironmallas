@@ -6,6 +6,7 @@ import { createHmac } from "node:crypto";
 import { getSiteContent } from "@/lib/content";
 import { whatsappUrl } from "@/lib/links";
 import { isRateLimited } from "./rate-limit";
+import { notifyLeadAfterResponse } from "@/features/notifications/dispatch";
 import { saveLead } from "./repository";
 import { createLeadSchema, type LeadFieldErrors, type LeadFormState, type LeadInput } from "./schema";
 
@@ -84,6 +85,7 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
   const result = await saveLead({ ...parsed.data, source: "web_form", submittedAt: new Date().toISOString() }, rateKey);
 
   if (result.ok) {
+    notifyLeadAfterResponse(result.id);
     return {
       status: "success",
       message: "Recibimos tu solicitud. Te contactaremos en menos de 24 horas hábiles.",
