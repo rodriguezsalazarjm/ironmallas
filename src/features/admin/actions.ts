@@ -19,11 +19,11 @@ export async function login(_: string, form: FormData): Promise<string> {
   const { data, error } = await db.auth.signInWithPassword(parsed.data);
   if (error || !data.user) return "No fue posible acceder con esas credenciales.";
   const { data: profile, error: profileError } = await db.from("profiles").select("role,active").eq("id", data.user.id).single();
-  if (profileError || !profile?.active || !["ADMIN", "SUPERADMIN"].includes(profile.role)) {
+  if (profileError || !profile?.active || !["ADMIN", "SUPERADMIN", "INSTALADOR"].includes(profile.role)) {
     await db.auth.signOut();
     return "La cuenta no tiene acceso al panel. Contacta al administrador.";
   }
-  redirect("/admin");
+  redirect(profile.role === "INSTALADOR" ? "/admin/mi-agenda" : "/admin");
 }
 export async function logout() {
   const db = await createSupabaseServer();

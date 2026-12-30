@@ -128,7 +128,7 @@ export async function startBackend({ port = 0, leads = 0, latency = 0, serviceKe
           }
           const u = users.find(x => x.id === id); if (!u) return send(404, { code: "user_not_found", msg: "missing" });
           if (req.method === "DELETE") { users.splice(users.indexOf(u), 1); return send(200, {}); }
-          if (req.method === "PUT") { if (data.password) u.password = data.password; if (data.ban_duration) u.banned = data.ban_duration !== "none"; }
+          if (req.method === "PUT") { if (data.password) u.password = data.password; if (data.email) u.email = data.email; if (data.ban_duration) u.banned = data.ban_duration !== "none"; }
           return send(200, publicUser(u));
         }
         return send(404, { msg: "not implemented" });

@@ -23,7 +23,7 @@ export async function saveAppointment(_:string,form:FormData) {
     if(lead.error) return "La oportunidad seleccionada no corresponde a este cliente.";
   }
   if(d.technician_id) {
-    const technician=await db.from("profiles").select("id").eq("id",d.technician_id).eq("active",true).single();
+    const technician=await db.from("profiles").select("id").eq("id",d.technician_id).eq("active",true).neq("role","INSTALADOR").single();
     if(technician.error) return "El técnico seleccionado no está activo.";
   }
   const extra={contact_id:d.contact_id,lead_id:nul(d.lead_id),kind:d.kind,service:d.service,address:d.address,commune:d.commune,building:nul(d.building),unit:nul(d.unit),floor:nul(d.floor),access_notes:nul(d.access_notes),zone_kind:d.zone_kind||null,technician_id:nul(d.technician_id),notes:nul(d.notes),result:nul(d.result)};
@@ -47,7 +47,7 @@ export async function quickSchedule(_:ActionState,form:FormData):Promise<ActionS
   if(!parsed.success)return {ok:false,message:"Revisa fecha, hora, duración y técnico."};
   const d=parsed.data;let start:string;
   try{start=fromSantiagoInput(`${d.date}T${d.time}`);}catch{return {ok:false,message:"La hora no existe en Santiago (cambio de horario). Elige otra."};}
-  if(d.technician){const t=await db.from("profiles").select("id").eq("id",d.technician).eq("active",true).maybeSingle();if(!t.data)return {ok:false,message:"El técnico seleccionado no está activo."};}
+  if(d.technician){const t=await db.from("profiles").select("role").eq("id",d.technician).eq("active",true).maybeSingle();if(!t.data)return {ok:false,message:"El técnico seleccionado no está activo."};if(d.source==="appointment"&&t.data.role==="INSTALADOR")return {ok:false,message:"Las cuentas de instalador solo reciben instalaciones, no visitas técnicas."};}
   if(d.source==="appointment"){
     const current=await db.from("appointments").select("starts_at,ends_at,status").eq("id",d.id).single();
     if(current.error)return {ok:false,message:"La cita ya no está disponible."};

@@ -7,7 +7,7 @@ export async function appointmentOptions(contactId?:string) {
   const [contacts,leads,profiles,own,ownLeads]=await Promise.all([
     db.from("contacts").select(columns).order("name").limit(500),
     db.from("leads").select("id,contact_id,service").order("created_at",{ascending:false}).limit(1000),
-    db.from("profiles").select("id,full_name").eq("active",true).order("full_name"),
+    db.from("profiles").select("id,full_name").eq("active",true).neq("role","INSTALADOR").order("full_name"),
     contactId?db.from("contacts").select(columns).eq("id",contactId):{data:[],error:null},
     contactId?db.from("leads").select("id,contact_id,service").eq("contact_id",contactId).order("created_at",{ascending:false}).limit(100):{data:[],error:null},
   ]);

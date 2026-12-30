@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export const TECH_LABELS: Record<string, string> = { type: "Material / servicio", color: "Color", anchors: "Anclaje", structure: "Estructura", dimensions: "Dimensiones y superficie", location: "Ubicación" };
 // Keep the original Postgres timestamp string: Date/ISO conversion loses microseconds.
 export const installationEditSchema = z.object({
   id: z.uuid(),

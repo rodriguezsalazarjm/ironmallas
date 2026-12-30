@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Briefcase, Inbox, Users, CalendarDays, Wrench, Wallet, FilePlus2, Star, UserCircle, ChevronDown } from "lucide-react";
+import { LayoutDashboard, Briefcase, Inbox, Users, CalendarDays, Wrench, HardHat, Wallet, FilePlus2, Star, UserCircle, ChevronDown } from "lucide-react";
 
 type Item = { href: string; label: string; icon: typeof Inbox; match?: string[] };
 export const commercialItems: Item[] = [
@@ -9,6 +9,7 @@ export const commercialItems: Item[] = [
   { href: "/admin/clientes", label: "Clientes", icon: Users },
   { href: "/admin/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/admin/instalaciones", label: "Instalaciones", icon: Wrench },
+  { href: "/admin/instaladores", label: "Instaladores", icon: HardHat },
   { href: "/admin/pagos", label: "Pagos", icon: Wallet },
   { href: "/admin/cotizaciones/nueva", label: "Generar cotización", icon: FilePlus2, match: ["/admin/cotizaciones"] },
 ];

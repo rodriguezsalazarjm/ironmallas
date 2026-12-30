@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { supabaseConfig } from "./supabase/config";
 import { createSupabaseServer } from "./supabase/server";
 
-export const requireAdmin = cache(async () => {
+const requireProfile = cache(async () => {
   // Admin pages are per-request: stops prefetch prerenders here instead of erroring on Date.now() downstream.
   await connection();
   if (!supabaseConfig()) redirect("/admin/login");
@@ -14,6 +14,18 @@ export const requireAdmin = cache(async () => {
   const { data, error } = await db.auth.getClaims();
   if (error || !data) redirect("/admin/login");
   const { data: profile, error: profileError } = await db.from("profiles").select("*").eq("id", data.claims.sub).eq("active", true).single();
-  if (profileError || !profile || !["ADMIN", "SUPERADMIN"].includes(profile.role)) redirect("/admin/login?error=access");
+  if (profileError || !profile) redirect("/admin/login?error=access");
   return { db, profile };
 });
+export async function requireAdmin() {
+  const session = await requireProfile();
+  if (session.profile.role === "INSTALADOR") redirect("/admin/mi-agenda");
+  if (!["ADMIN", "SUPERADMIN"].includes(session.profile.role)) redirect("/admin/login?error=access");
+  return session;
+}
+/** Installers only ever read through the installer_jobs RPC; administrators use the full agenda. */
+export async function requireInstaller() {
+  const session = await requireProfile();
+  if (session.profile.role !== "INSTALADOR") redirect("/admin/agenda");
+  return session;
+}

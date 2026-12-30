@@ -45,7 +45,7 @@ export async function createManualLead(_: string, form: FormData) {
   if (contact.error || status.error) return "No se pudo preparar la oportunidad.";
   if (!contact.data.consent || !contact.data.consent_at) return "Registra primero la autorización de uso de datos en la ficha del contacto.";
   if (input.assigned_to) {
-    const responsible=await db.from("profiles").select("id").eq("id",input.assigned_to).eq("active",true).single();
+    const responsible=await db.from("profiles").select("id").eq("id",input.assigned_to).eq("active",true).neq("role","INSTALADOR").single();
     if (responsible.error) return "El responsable seleccionado no está activo.";
   }
   const result=await db.from("leads").insert({contact_id:input.contact_id,service:input.service,message:input.message || null,assigned_to:input.assigned_to || null,status_id:status.data.id,source:"manual",consent:true,consent_at:contact.data.consent_at,tracking:{}}).select("id").single();
@@ -58,7 +58,7 @@ export async function assignLead(_: string,form: FormData) {
   const parsed=z.object({id:z.uuid(),assigned_to:z.union([z.uuid(),z.literal("")])}).safeParse(Object.fromEntries(form));
   if (!parsed.success) return "Selecciona un responsable válido.";
   if (parsed.data.assigned_to) {
-    const profile=await db.from("profiles").select("id").eq("id",parsed.data.assigned_to).eq("active",true).single();
+    const profile=await db.from("profiles").select("id").eq("id",parsed.data.assigned_to).eq("active",true).neq("role","INSTALADOR").single();
     if (profile.error) return "El responsable no está activo.";
   }
   const result=await db.from("leads").update({assigned_to:parsed.data.assigned_to || null}).eq("id",parsed.data.id).select("id").single();
@@ -78,7 +78,7 @@ export async function createTask(_: string,form: FormData) {
     if(lead.error) return "La oportunidad no corresponde a este contacto.";
   }
   if(d.assigned_to) {
-    const owner=await db.from("profiles").select("id").eq("id",d.assigned_to).eq("active",true).single();
+    const owner=await db.from("profiles").select("id").eq("id",d.assigned_to).eq("active",true).neq("role","INSTALADOR").single();
     if(owner.error) return "El responsable seleccionado no está activo.";
   }
   const result=await db.from("tasks").insert({contact_id:d.contact_id,lead_id:d.lead_id || null,title:d.title,due_at:due,status:"pending",assigned_to:d.assigned_to || null,notes:d.notes || null,created_by:profile.id}).select("id").single();
